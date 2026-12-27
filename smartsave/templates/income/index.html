@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Income Management – SmartSave{% endblock %}
+{% block page_title %}Income Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Income History</h5>
+        <small class="text-muted">Track salary, pocket money, freelancing, and other INR earnings</small>
+    </div>
+    <a href="{{ url_for('income.add') }}" class="btn btn-save fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Add Income
+    </a>
+</div>
+
+<!-- Day / Week / Month Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Today's Income</div>
+            <div class="ss-stat-value text-income mt-1">{{ day_total | inr }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">This Week's Income</div>
+            <div class="ss-stat-value text-income mt-1">{{ week_total | inr }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">This Month's Income</div>
+            <div class="ss-stat-value text-income mt-1">{{ month_total | inr }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="ss-card p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Search</label>
+            <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Description or notes...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Category</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">From Date</label>
+            <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">To Date</label>
+            <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-navy btn-sm flex-grow-1">Filter</button>
+            <a href="{{ url_for('income.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Income Table -->
+<div class="ss-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-semibold small text-muted">{{ incomes | length }} record(s) found</span>
+        <span class="fw-bold text-income">Filtered Total: {{ filtered_total | inr }}</span>
+    </div>
+
+    {% if incomes %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Payment Method</th>
+                    <th class="text-end">Amount (INR)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incomes %}
+                <tr>
+                    <td class="text-nowrap small">{{ inc.date | format_date }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ inc.description }}</div>
+                        {% if inc.notes %}<small class="text-muted">{{ inc.notes }}</small>{% endif %}
+                    </td>
+                    <td><span class="badge bg-soft-success ss-pill-badge">{{ inc.category }}</span></td>
+                    <td class="small">{{ inc.payment_method }}</td>
+                    <td class="text-end fw-bold text-income text-nowrap">{{ inc.amount | inr }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('income.edit', income_id=inc.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="{{ url_for('income.delete', income_id=inc.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this income record?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-cash-stack fs-1 d-block mb-2"></i>
+        No income records match your filters. <a href="{{ url_for('income.add') }}">Add your first income</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

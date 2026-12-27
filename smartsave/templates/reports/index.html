@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Analytics &amp; Reports – SmartSave{% endblock %}
+{% block page_title %}Financial Analytics &amp; Reports{% endblock %}
+
+{% block content %}
+<div class="ss-card p-3 mb-4 no-print">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <form method="GET" class="row g-2 align-items-end">
+                <div class="col-sm-5">
+                    <label class="form-label small fw-semibold mb-1">Report Period</label>
+                    <select name="range" id="rangePresetSelect" class="form-select form-select-sm">
+                        <option value="today" {{ 'selected' if active_range == 'today' }}>Today</option>
+                        <option value="this_week" {{ 'selected' if active_range == 'this_week' }}>This Week</option>
+                        <option value="this_month" {{ 'selected' if active_range == 'this_month' }}>This Month</option>
+                        <option value="previous_month" {{ 'selected' if active_range == 'previous_month' }}>Previous Month</option>
+                        <option value="custom" {{ 'selected' if active_range == 'custom' }}>Custom Range</option>
+                    </select>
+                </div>
+                <div id="customDateRangeFields" class="col-sm-7 {{ '' if active_range == 'custom' else 'd-none' }}">
+                    <div class="row g-1">
+                        <div class="col-5"><input type="date" name="start_date" class="form-control form-control-sm"></div>
+                        <div class="col-5"><input type="date" name="end_date" class="form-control form-control-sm"></div>
+                        <div class="col-2"><button type="submit" class="btn btn-navy btn-sm w-100">Go</button></div>
+                    </div>
+                </div>
+            </form>
+            <div class="small text-muted mt-1">{{ range_label }} ({{ start_date_str }} to {{ end_date_str }})</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <a href="{{ url_for('reports.export_csv', range=active_range, start_date=request.args.get('start_date', ''), end_date=request.args.get('end_date', '')) }}" class="btn btn-outline-success btn-sm me-1">
+                <i class="bi bi-filetype-csv me-1"></i>Export CSV
+            </a>
+            <a href="{{ url_for('reports.export_excel', range=active_range, start_date=request.args.get('start_date', ''), end_date=request.args.get('end_date', '')) }}" class="btn btn-save btn-sm me-1">
+                <i class="bi bi-file-earmark-excel me-1"></i>Export Excel (.xlsx)
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-printer me-1"></i>Print
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Habit Insights -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Period Income</div>
+            <div class="ss-stat-value text-income mt-1">{{ habits.total_income | inr }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Period Expenses</div>
+            <div class="ss-stat-value text-expense mt-1">{{ habits.total_expense | inr }}</div>
+            <small class="text-muted">{{ habits.expense_count }} transaction(s)</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Avg / Max Expense</div>
+            <div class="ss-stat-value mt-1">{{ habits.avg_expense | inr }}</div>
+            <small class="text-muted">Max: {{ habits.max_expense | inr }}</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Top Spend Habit</div>
+            <div class="ss-stat-value fs-5 mt-1">{{ habits.top_category or 'N/A' }}</div>
+            <small class="text-muted">Preferred mode: {{ habits.top_payment_method or 'N/A' }}</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ss-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Where Your Money Goes (Category Analysis)</h6>
+            {% if habits.category_summary %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted">
+                            <th>Category</th>
+                            <th class="text-center">Txns</th>
+                            <th class="text-end">Avg</th>
+                            <th class="text-end">Total (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in habits.category_summary %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.category }}</td>
+                            <td class="text-center">{{ row.count }}</td>
+                            <td class="text-end small">{{ row.average | inr }}</td>
+                            <td class="text-end fw-bold text-expense">{{ row.total | inr }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No expense data in this range.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="ss-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Weekday vs Weekend Spending Pattern</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <div class="p-3 rounded-3 border">
+                        <div class="small text-muted">Weekday Spend (Mon–Fri)</div>
+                        <div class="fw-bold fs-5 text-navy mt-1">{{ habits.weekend_vs_weekday.weekday | inr }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-3 border">
+                        <div class="small text-muted">Weekend Spend (Sat–Sun)</div>
+                        <div class="fw-bold fs-5 text-warning-accent mt-1">{{ habits.weekend_vs_weekday.weekend | inr }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="small text-muted">
+                Understanding whether your spending spikes on weekends helps you set weekend cash caps and grow your daily savings.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

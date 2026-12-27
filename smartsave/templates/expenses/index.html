@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Expense Management – SmartSave{% endblock %}
+{% block page_title %}Expense Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Expense History</h5>
+        <small class="text-muted">Monitor daily spending, receipts, payment modes &amp; categories in ₹ INR</small>
+    </div>
+    <a href="{{ url_for('expenses.add') }}" class="btn btn-danger fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Add Expense
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Today's Expenses</div>
+            <div class="ss-stat-value text-expense mt-1">{{ day_total | inr }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">This Week's Expenses</div>
+            <div class="ss-stat-value text-expense mt-1">{{ week_total | inr }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">This Month's Expenses</div>
+            <div class="ss-stat-value text-expense mt-1">{{ month_total | inr }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & Sorting -->
+<div class="ss-card p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Search</label>
+            <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Title or description...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Category</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Payment Mode</label>
+            <select name="payment_method" class="form-select form-select-sm">
+                <option value="">All Modes</option>
+                {% for pm in payment_methods %}
+                <option value="{{ pm }}" {{ 'selected' if filters.payment_method == pm }}>{{ pm }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">From / To</label>
+            <div class="d-flex gap-1">
+                <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm" title="From Date">
+                <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm" title="To Date">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Sort By</label>
+            <select name="sort" class="form-select form-select-sm">
+                <option value="date_desc" {{ 'selected' if filters.sort == 'date_desc' }}>Newest First</option>
+                <option value="date_asc" {{ 'selected' if filters.sort == 'date_asc' }}>Oldest First</option>
+                <option value="amount_desc" {{ 'selected' if filters.sort == 'amount_desc' }}>Amount: High to Low</option>
+                <option value="amount_asc" {{ 'selected' if filters.sort == 'amount_asc' }}>Amount: Low to High</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-navy btn-sm w-100">Go</button>
+        </div>
+    </form>
+</div>
+
+<!-- Expenses Table -->
+<div class="ss-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-semibold small text-muted">{{ expenses | length }} expense(s) found</span>
+        <span class="fw-bold text-expense">Filtered Total: {{ filtered_total | inr }}</span>
+    </div>
+
+    {% if expenses %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Date</th>
+                    <th>Expense Title</th>
+                    <th>Category</th>
+                    <th>Payment Mode</th>
+                    <th>Receipt</th>
+                    <th class="text-end">Amount (INR)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exp in expenses %}
+                <tr>
+                    <td class="text-nowrap small">{{ exp.date | format_date }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ exp.title }}</div>
+                        {% if exp.description %}<small class="text-muted">{{ exp.description }}</small>{% endif %}
+                    </td>
+                    <td><span class="badge bg-soft-danger ss-pill-badge">{{ exp.category }}</span></td>
+                    <td class="small">{{ exp.payment_method }}</td>
+                    <td>
+                        {% if exp.receipt_filename %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-bs-toggle="modal" data-bs-target="#receiptPreviewModal"
+                                data-receipt-url="{{ url_for('expenses.view_receipt', expense_id=exp.id) }}"
+                                data-receipt-title="Receipt: {{ exp.title }}">
+                            <i class="bi bi-image me-1"></i>View
+                        </button>
+                        {% else %}
+                        <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold text-expense text-nowrap">{{ exp.amount | inr }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('expenses.edit', expense_id=exp.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="{{ url_for('expenses.delete', expense_id=exp.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this expense?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-receipt fs-1 d-block mb-2"></i>
+        No expenses match your filters. <a href="{{ url_for('expenses.add') }}">Record an expense</a>.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Receipt Preview Modal -->
+<div class="modal fade" id="receiptPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="receiptModalTitle">Expense Receipt</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="receiptModalImg" src="" alt="Receipt" class="img-fluid rounded" style="max-height: 70vh;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

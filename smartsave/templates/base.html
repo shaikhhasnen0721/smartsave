@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ 'dark' if current_user.is_authenticated and current_user.dark_mode else 'light' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f2544">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SmartSave">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="{{ url_for('dashboard.manifest') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
+    <title>{% block title %}{{ app_name }} – {{ app_tagline }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        (function () {
+            var saved = localStorage.getItem("ss_theme");
+            if (saved === "dark" || saved === "light") {
+                document.documentElement.setAttribute("data-theme", saved);
+            }
+        })();
+    </script>
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="ss-wrapper">
+    <!-- Desktop & Landscape Tablet Sidebar -->
+    <aside class="ss-sidebar">
+        <a href="{{ url_for('dashboard.index') }}" class="ss-brand">
+            <span class="ss-brand-icon"><i class="bi bi-wallet2"></i></span>
+            <div class="ss-brand-text">
+                <div class="fw-bold fs-5 lh-1">SmartSave</div>
+                <small class="text-white-50" style="font-size: 0.72rem;">INR Personal Finance</small>
+            </div>
+        </a>
+        <nav class="ss-nav nav flex-column">
+            <a class="nav-link {{ 'active' if request.blueprint == 'dashboard' }}" href="{{ url_for('dashboard.index') }}">
+                <i class="bi bi-speedometer2"></i><span class="ss-nav-label">Dashboard</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'income' }}" href="{{ url_for('income.index') }}">
+                <i class="bi bi-arrow-down-left-circle"></i><span class="ss-nav-label">Income</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'expenses' }}" href="{{ url_for('expenses.index') }}">
+                <i class="bi bi-receipt-cutoff"></i><span class="ss-nav-label">Expenses</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'savings' }}" href="{{ url_for('savings.index') }}">
+                <i class="bi bi-piggy-bank"></i><span class="ss-nav-label">Daily Savings</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'budgets' }}" href="{{ url_for('budgets.index') }}">
+                <i class="bi bi-sliders2"></i><span class="ss-nav-label">Monthly Budgets</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'goals' }}" href="{{ url_for('goals.index') }}">
+                <i class="bi bi-bullseye"></i><span class="ss-nav-label">Saving Goals</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'bills' }}" href="{{ url_for('bills.index') }}">
+                <i class="bi bi-calendar-event"></i><span class="ss-nav-label">Upcoming Bills</span>
+            </a>
+            <a class="nav-link {{ 'active' if request.blueprint == 'reports' }}" href="{{ url_for('reports.index') }}">
+                <i class="bi bi-bar-chart-line"></i><span class="ss-nav-label">Analytics & Reports</span>
+            </a>
+            <hr class="border-secondary opacity-25 my-2">
+            <a class="nav-link {{ 'active' if request.endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}">
+                <i class="bi bi-person-gear"></i><span class="ss-nav-label">Profile & Settings</span>
+            </a>
+        </nav>
+        <div class="p-3 border-top border-white border-opacity-10">
+            <div class="d-flex align-items-center justify-content-between small text-white-50 ss-sidebar-footer-text">
+                <span>Currency: <strong class="text-white">INR (₹)</strong></span>
+                <span class="badge bg-success bg-opacity-25 text-white">IST</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile & Portrait Tablet Offcanvas Drawer -->
+    <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="mobileSidebar" style="background:linear-gradient(185deg,#0b1c36 0%,#0f2544 60%,#0b2936 100%);">
+        <div class="offcanvas-header border-bottom border-white border-opacity-10">
+            <div class="d-flex align-items-center gap-2">
+                <span class="ss-brand-icon" style="width:34px;height:34px;font-size:1rem;"><i class="bi bi-wallet2"></i></span>
+                <h5 class="offcanvas-title fw-bold mb-0">SmartSave</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-2">
+            <nav class="ss-nav nav flex-column">
+                <a class="nav-link {{ 'active' if request.blueprint == 'dashboard' }}" href="{{ url_for('dashboard.index') }}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'income' }}" href="{{ url_for('income.index') }}"><i class="bi bi-arrow-down-left-circle"></i>Income</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'expenses' }}" href="{{ url_for('expenses.index') }}"><i class="bi bi-receipt-cutoff"></i>Expenses</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'savings' }}" href="{{ url_for('savings.index') }}"><i class="bi bi-piggy-bank"></i>Daily Savings</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'budgets' }}" href="{{ url_for('budgets.index') }}"><i class="bi bi-sliders2"></i>Monthly Budgets</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'goals' }}" href="{{ url_for('goals.index') }}"><i class="bi bi-bullseye"></i>Saving Goals</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'bills' }}" href="{{ url_for('bills.index') }}"><i class="bi bi-calendar-event"></i>Upcoming Bills</a>
+                <a class="nav-link {{ 'active' if request.blueprint == 'reports' }}" href="{{ url_for('reports.index') }}"><i class="bi bi-bar-chart-line"></i>Analytics & Reports</a>
+                <hr class="border-secondary opacity-25 my-2">
+                <a class="nav-link {{ 'active' if request.endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}"><i class="bi bi-person-gear"></i>Profile & Settings</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="ss-main">
+        <header class="ss-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex" id="sidebarToggle" type="button" title="Toggle sidebar">
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+                <div>
+                    <h6 class="mb-0 fw-bold">{% block page_title %}Dashboard{% endblock %}</h6>
+                    <small class="text-muted d-none d-sm-inline" style="font-size: 0.74rem;">
+                        Today: {{ today_ist | format_date }} (IST) &bull; INR (₹)
+                    </small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button id="pwaInstallBtn" class="btn btn-outline-primary btn-sm d-none" type="button" title="Install App">
+                    <i class="bi bi-download me-1"></i><span class="d-none d-md-inline">Install App</span>
+                </button>
+
+                <div class="dropdown d-none d-sm-block">
+                    <button class="btn btn-save btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-plus-lg me-1"></i><span class="d-none d-md-inline">Quick Add</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" href="{{ url_for('expenses.add') }}"><i class="bi bi-receipt text-danger me-2"></i>Add Expense</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('income.add') }}"><i class="bi bi-cash-coin text-success me-2"></i>Add Income</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('savings.add') }}"><i class="bi bi-piggy-bank text-primary me-2"></i>Record Daily Saving</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('bills.add') }}"><i class="bi bi-calendar-plus text-warning me-2"></i>Add Upcoming Bill</a></li>
+                    </ul>
+                </div>
+
+                <button id="themeToggleBtn" data-toggle-url="{{ url_for('auth.toggle_theme') }}" class="btn btn-outline-secondary btn-sm" type="button" title="Toggle Dark Mode">
+                    <i id="themeIcon" class="bi bi-moon-stars-fill"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="btn btn-link text-decoration-none p-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <span class="ss-avatar">{{ current_user.initials }}</span>
+                        <span class="d-none d-md-inline fw-semibold text-body small">{{ current_user.full_name }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold small">{{ current_user.full_name }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ current_user.email }}</div>
+                        </li>
+                        <li><a class="dropdown-item mt-1" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2"></i>Profile & Preferences</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{{ url_for('auth.logout') }}" method="POST" class="m-0">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-3 p-md-4 flex-grow-1">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Mobile & Tablet Bottom Navigation Bar -->
+    <nav class="ss-mobile-bottom-nav d-lg-none no-print" aria-label="Mobile Navigation">
+        <a href="{{ url_for('dashboard.index') }}" class="ss-bottom-item {{ 'active' if request.blueprint == 'dashboard' }}">
+            <i class="bi bi-speedometer2"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('expenses.index') }}" class="ss-bottom-item {{ 'active' if request.blueprint == 'expenses' }}">
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Expenses</span>
+        </a>
+        <button type="button" class="ss-bottom-fab" data-bs-toggle="modal" data-bs-target="#quickActionModal" aria-label="Quick Add">
+            <i class="bi bi-plus-lg"></i>
+        </button>
+        <a href="{{ url_for('income.index') }}" class="ss-bottom-item {{ 'active' if request.blueprint == 'income' }}">
+            <i class="bi bi-arrow-down-left-circle"></i>
+            <span>Income</span>
+        </a>
+        <button type="button" class="ss-bottom-item {{ 'active' if request.blueprint in ['savings', 'budgets', 'goals', 'bills', 'reports'] }}" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+            <i class="bi bi-grid-fill"></i>
+            <span>More</span>
+        </button>
+    </nav>
+
+    <!-- Quick Add Modal Sheet -->
+    <div class="modal fade" id="quickActionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header border-0 pb-1">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-lightning-charge-fill text-success me-2"></i>Quick Action (INR ₹)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-2">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="{{ url_for('expenses.add') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-expense" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-receipt"></i></span>
+                                <div class="small">Add Expense</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('income.add') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-income" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-cash-coin"></i></span>
+                                <div class="small">Add Income</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('savings.add') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-savings" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-piggy-bank"></i></span>
+                                <div class="small">Daily Saving</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('bills.add') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-warning" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-calendar-plus"></i></span>
+                                <div class="small">Schedule Bill</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('goals.add') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-violet" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-bullseye"></i></span>
+                                <div class="small">Saving Goal</div>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('budgets.index') }}" class="ss-quick-tile">
+                                <span class="ss-stat-icon ss-grad-balance" style="width:40px;height:40px;font-size:1.1rem;"><i class="bi bi-sliders2"></i></span>
+                                <div class="small">Set Budget</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ss-auth-wrapper">
+    <div class="w-100" style="max-width: 470px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block auth_content %}{% endblock %}
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

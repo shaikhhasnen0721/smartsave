@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} Expense – SmartSave{% endblock %}
+{% block page_title %}{{ mode }} Expense{% endblock %}
+
+{% block content %}
+<div class="ss-card p-4 mx-auto" style="max-width: 720px;">
+    <h5 class="fw-bold mb-3">{{ mode }} Expense Record (INR ₹)</h5>
+    <form method="POST" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-8">
+                {{ form.title.label(class="form-label fw-semibold small") }}
+                {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                {% for err in form.title.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.amount.label(class="form-label fw-semibold small") }}
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else "")) }}
+                </div>
+                {% for err in form.amount.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.category.label(class="form-label fw-semibold small") }}
+                {{ form.category(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.date.label(class="form-label fw-semibold small") }}
+                {{ form.date(class="form-control" + (" is-invalid" if form.date.errors else ""), type="date") }}
+                {% for err in form.date.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.payment_method.label(class="form-label fw-semibold small") }}
+                {{ form.payment_method(class="form-select") }}
+            </div>
+            <div class="col-12">
+                {{ form.description.label(class="form-label fw-semibold small") }}
+                {{ form.description(class="form-control") }}
+            </div>
+            <div class="col-12">
+                {{ form.receipt.label(class="form-label fw-semibold small") }}
+                {{ form.receipt(class="form-control" + (" is-invalid" if form.receipt.errors else "")) }}
+                {% for err in form.receipt.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+                {% if expense is defined and expense.receipt_filename %}
+                <div class="small text-muted mt-1">
+                    Current receipt attached:
+                    <a href="{{ url_for('expenses.view_receipt', expense_id=expense.id) }}" target="_blank">View current image</a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+                {{ form.submit(class="btn btn-danger px-4") }}
+                <a href="{{ url_for('expenses.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

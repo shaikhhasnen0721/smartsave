@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2544"/>
+      <stop offset="55%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <rect x="88" y="148" width="336" height="224" rx="40" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="10"/>
+  <rect x="292" y="216" width="148" height="88" rx="26" fill="url(#coinGrad)"/>
+  <circle cx="336" cy="260" r="14" fill="#ffffff"/>
+  <text x="150" y="294" font-family="Arial, sans-serif" font-weight="bold" font-size="112" fill="#ffffff">₹</text>
+</svg>

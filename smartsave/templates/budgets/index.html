@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Monthly Budgets – SmartSave{% endblock %}
+{% block page_title %}Monthly Budgets &amp; Spending Limit{% endblock %}
+
+{% block content %}
+<div class="ss-card p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <h5 class="fw-bold mb-0">{{ month_name }} {{ year }} Budget</h5>
+            <small class="text-muted">Set overall &amp; category spending limits in ₹ INR</small>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Month</label>
+            <select name="month" class="form-select form-select-sm">
+                {% for m_num, m_name in months_list %}
+                <option value="{{ m_num }}" {{ 'selected' if m_num == month }}>{{ m_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Year</label>
+            <input type="number" name="year" value="{{ year }}" class="form-control form-control-sm" min="2020" max="2100">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-navy btn-sm w-100">Switch Period</button>
+        </div>
+    </form>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Monthly Budget</div>
+            <div class="ss-stat-value mt-1">{{ overall_limit | inr }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Total Spent</div>
+            <div class="ss-stat-value text-expense mt-1">{{ total_spent | inr }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Remaining Budget</div>
+            <div class="ss-stat-value {{ 'text-income' if remaining_overall >= 0 else 'text-expense' }} mt-1">{{ remaining_overall | inr }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Daily Spending Limit</div>
+            <div class="ss-stat-value text-primary mt-1">{{ daily_limit | inr }}<span class="fs-6 text-muted">/day</span></div>
+            <small class="text-muted">Across {{ remaining_days }} remaining day(s)</small>
+        </div>
+    </div>
+</div>
+
+{% if alerts %}
+<div class="mb-4">
+    {% for alert in alerts %}
+    <div class="alert alert-{{ alert.level }} py-2 px-3 mb-2">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>{{ alert.category }}:</strong> {{ alert.message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Set / Update Budget Form -->
+    <div class="col-lg-4">
+        <div class="ss-card p-4">
+            <h6 class="fw-bold mb-3">Create / Update Monthly Budget</h6>
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+                {{ form.month(type="hidden") }}
+                {{ form.year(type="hidden") }}
+                <div class="mb-3">
+                    {{ form.category.label(class="form-label fw-semibold small") }}
+                    {{ form.category(class="form-select") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.amount.label(class="form-label fw-semibold small") }}
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else "")) }}
+                    </div>
+                    {% for err in form.amount.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.alert_threshold.label(class="form-label fw-semibold small") }}
+                    {{ form.alert_threshold(class="form-control") }}
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-navy") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget List -->
+    <div class="col-lg-8">
+        <div class="ss-card p-4">
+            <h6 class="fw-bold mb-3">Configured Budgets for {{ month_name }} {{ year }}</h6>
+            {% if budget_rows %}
+                {% for row in budget_rows %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="fw-bold">{{ row.budget.category }}</span>
+                            <span class="badge bg-soft-{{ row.status }} ms-2">{{ row.raw_percent }}% used</span>
+                        </div>
+                        <form action="{{ url_for('budgets.delete', budget_id=row.budget.id) }}" method="POST" class="m-0" onsubmit="return confirm('Remove this budget?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-{{ row.status }}" style="width: {{ row.percent }}%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Spent: <strong class="text-expense">{{ row.spent | inr }}</strong></span>
+                        <span>Remaining: <strong class="{{ 'text-income' if row.remaining >= 0 else 'text-expense' }}">{{ row.remaining | inr }}</strong></span>
+                        <span>Limit: <strong>{{ row.budget.amount | inr }}</strong></span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                No custom budgets configured for {{ month_name }} {{ year }} yet. Using your profile default budget of <strong>{{ overall_limit | inr }}</strong>.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

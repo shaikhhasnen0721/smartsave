@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Upcoming Bills – SmartSave{% endblock %}
+{% block page_title %}Upcoming Bills &amp; Payments{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Upcoming Payments</h5>
+        <small class="text-muted">Never miss hostel rent, electricity, mobile recharge, or subscriptions</small>
+    </div>
+    <a href="{{ url_for('bills.add') }}" class="btn btn-navy fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Schedule Bill
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Total Pending Due</div>
+            <div class="ss-stat-value text-expense mt-1">{{ total_due | inr }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Pending Bills</div>
+            <div class="ss-stat-value mt-1">{{ unpaid_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Overdue Bills</div>
+            <div class="ss-stat-value {{ 'text-expense' if overdue_count > 0 else 'text-income' }} mt-1">{{ overdue_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="ss-card p-3 p-md-4">
+    <div class="btn-group btn-group-sm mb-3">
+        <a href="{{ url_for('bills.index', status='unpaid') }}" class="btn {{ 'btn-navy' if status_filter == 'unpaid' else 'btn-outline-secondary' }}">Pending</a>
+        <a href="{{ url_for('bills.index', status='paid') }}" class="btn {{ 'btn-navy' if status_filter == 'paid' else 'btn-outline-secondary' }}">Paid</a>
+        <a href="{{ url_for('bills.index', status='all') }}" class="btn {{ 'btn-navy' if status_filter == 'all' else 'btn-outline-secondary' }}">All</a>
+    </div>
+
+    {% if bills %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Due Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Frequency</th>
+                    <th>Status</th>
+                    <th class="text-end">Amount (INR)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td class="small text-nowrap">{{ bill.due_date | format_date }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ bill.title }}</div>
+                        {% if bill.notes %}<small class="text-muted">{{ bill.notes }}</small>{% endif %}
+                    </td>
+                    <td><span class="badge bg-soft-navy ss-pill-badge">{{ bill.category }}</span></td>
+                    <td class="small">{{ bill.frequency }}</td>
+                    <td>
+                        {% if bill.is_paid %}
+                        <span class="badge bg-success">Paid ({{ bill.paid_date | format_date }})</span>
+                        {% elif bill.due_date < today %}
+                        <span class="badge bg-danger">Overdue</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Upcoming</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold text-expense text-nowrap">{{ bill.amount | inr }}</td>
+                    <td class="text-end text-nowrap">
+                        {% if not bill.is_paid %}
+                        <form action="{{ url_for('bills.mark_paid', bill_id=bill.id) }}" method="POST" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-save" title="Mark Paid &amp; Log Expense">
+                                <i class="bi bi-check2-circle me-1"></i>Pay
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{{ url_for('bills.edit', bill_id=bill.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form action="{{ url_for('bills.delete', bill_id=bill.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this bill?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-calendar-check fs-1 d-block mb-2"></i>
+        No bills in this view. <a href="{{ url_for('bills.add') }}">Schedule an upcoming payment</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

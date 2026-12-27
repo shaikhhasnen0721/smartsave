@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} Upcoming Bill – SmartSave{% endblock %}
+{% block page_title %}{{ mode }} Upcoming Bill{% endblock %}
+
+{% block content %}
+<div class="ss-card p-4 mx-auto" style="max-width: 680px;">
+    <h5 class="fw-bold mb-3">{{ mode }} Upcoming Payment (INR ₹)</h5>
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-8">
+                {{ form.title.label(class="form-label fw-semibold small") }}
+                {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                {% for err in form.title.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.amount.label(class="form-label fw-semibold small") }}
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else "")) }}
+                </div>
+                {% for err in form.amount.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.due_date.label(class="form-label fw-semibold small") }}
+                {{ form.due_date(class="form-control" + (" is-invalid" if form.due_date.errors else ""), type="date") }}
+                {% for err in form.due_date.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                {{ form.category.label(class="form-label fw-semibold small") }}
+                {{ form.category(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.frequency.label(class="form-label fw-semibold small") }}
+                {{ form.frequency(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+                {{ form.payment_method.label(class="form-label fw-semibold small") }}
+                {{ form.payment_method(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+                {{ form.notes.label(class="form-label fw-semibold small") }}
+                {{ form.notes(class="form-control") }}
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+                {{ form.submit(class="btn btn-navy px-4") }}
+                <a href="{{ url_for('bills.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

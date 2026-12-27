@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Daily Savings – SmartSave{% endblock %}
+{% block page_title %}Daily Savings Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Daily Savings Habit</h5>
+        <small class="text-muted">Record small daily savings in ₹ INR and build your saving streak</small>
+    </div>
+    <a href="{{ url_for('savings.add') }}" class="btn btn-save fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Record Daily Saving
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Today's Saved</div>
+            <div class="ss-stat-value text-income mt-1">{{ today_total | inr }}</div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-success" style="width: {{ today_pct }}%;"></div>
+            </div>
+            <small class="text-muted">Target: {{ daily_target | inr }} ({{ today_pct }}%)</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">Saving Streak</div>
+            <div class="ss-stat-value text-warning-accent mt-1">{{ streak }} Day{{ '' if streak == 1 else 's' }}</div>
+            <small class="text-muted">Consecutive days saved</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">This Month Saved</div>
+            <div class="ss-stat-value text-primary mt-1">{{ month_total | inr }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ss-card ss-stat-card">
+            <div class="ss-stat-label">All-Time Total Savings</div>
+            <div class="ss-stat-value mt-1">{{ all_time_total | inr }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="ss-card p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">From Date</label>
+            <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">To Date</label>
+            <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-navy btn-sm flex-grow-1">Filter</button>
+            <a href="{{ url_for('savings.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="ss-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="small text-muted fw-semibold">{{ savings | length }} saving entry(s)</span>
+        <span class="fw-bold text-primary">Filtered Total: {{ filtered_total | inr }}</span>
+    </div>
+
+    {% if savings %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Date</th>
+                    <th>Saving Channel</th>
+                    <th>Notes</th>
+                    <th class="text-end">Amount (INR)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in savings %}
+                <tr>
+                    <td class="small text-nowrap">{{ s.date | format_date }}</td>
+                    <td><span class="badge bg-soft-primary ss-pill-badge">{{ s.saving_method }}</span></td>
+                    <td class="small">{{ s.notes or '—' }}</td>
+                    <td class="text-end fw-bold text-income text-nowrap">{{ s.amount | inr }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('savings.edit', saving_id=s.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form action="{{ url_for('savings.delete', saving_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this saving entry?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-piggy-bank fs-1 d-block mb-2"></i>
+        No daily savings logged yet. <a href="{{ url_for('savings.add') }}">Save your first ₹ today</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

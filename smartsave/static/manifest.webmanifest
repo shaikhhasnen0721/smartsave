@@ -1,0 +1,39 @@
+{
+  "name": "SmartSave – Expense & Savings Manager",
+  "short_name": "SmartSave",
+  "description": "Personal finance, expense tracker, daily savings, budgets & goals in INR (₹).",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2544",
+  "theme_color": "#0f2544",
+  "icons": [
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Expense",
+      "short_name": "Expense",
+      "url": "/expenses/add",
+      "description": "Quickly record a new INR expense"
+    },
+    {
+      "name": "Add Income",
+      "short_name": "Income",
+      "url": "/income/add",
+      "description": "Record salary, pocket money, or freelancing income"
+    },
+    {
+      "name": "Daily Saving",
+      "short_name": "Save",
+      "url": "/savings/add",
+      "description": "Log today's saving entry"
+    }
+  ]
+}
