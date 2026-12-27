@@ -57,14 +57,14 @@ SmartSave is a full-stack **Personal Finance Management Web Application** built 
    pytest -v
    ```
 
-## Free 24/7 Cloud Deployment (GitHub + Filess.io MySQL + Render)
+## Free 24/7 Cloud Deployment (GitHub + Render)
 
-This repository includes [render.yaml](render.yaml), [Procfile](Procfile), [wsgi.py](wsgi.py), and [requirements.txt](requirements.txt) (with `gunicorn`) ready for free hosting:
+This repository includes [render.yaml](render.yaml), [Procfile](Procfile), [wsgi.py](wsgi.py), and [requirements.txt](requirements.txt) (with `gunicorn`, `PyMySQL`, and `psycopg[binary]`) ready for 1-click Render Blueprint hosting:
 
-1. **GitHub:** Push this repository to a GitHub repository.
-2. **Filess.io (Free MySQL):** Create a free MySQL database on Filess.io and copy its connection URL (`mysql://user:password@host:port/database`).
-3. **Render (Free Web Service):**
-   - In Render, click **New +** → **Blueprint** (or **Web Service**) and connect your GitHub repo (`render.yaml` auto-configures `pip install -r requirements.txt`, `flask --app run.py db upgrade && gunicorn wsgi:app ...`, `FLASK_ENV=production`, and `/healthz`).
-   - Paste your Filess.io connection string as the `DATABASE_URL` environment variable.
-   - Deploy and open the generated `https://...onrender.com` link on any phone, tablet, or laptop.
+1. **GitHub:** Pushed to `shaikhhasnen0721/smartsave`.
+2. **Render (App + Free Database in 1 Click):**
+   - Open `https://render.com/deploy?repo=https://github.com/shaikhhasnen0721/smartsave`
+   - Sign in with GitHub and click **Apply**.
+   - Render automatically provisions the free `smartsave-db` database, injects `DATABASE_URL`, runs `flask --app run.py db upgrade`, and launches `smartsave-app`.
+   - *(Note: Render's free PostgreSQL tier has a 30-day limit; for an external persistent free DB, swap `DATABASE_URL` to TiDB Cloud or Neon.)*
 

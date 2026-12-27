@@ -16,4 +16,12 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: smartsave-db
+          property: connectionString
+
+databases:
+  - name: smartsave-db
+    plan: free
+    databaseName: smartsave
+    user: smartsave_user
