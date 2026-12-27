@@ -15,6 +15,14 @@ def test_normalize_database_url_and_healthz(client):
         normalize_database_url("mysql+pymysql://u:p@h:3306/db?charset=utf8mb4")
         == "mysql+pymysql://u:p@h:3306/db?charset=utf8mb4"
     )
+    assert (
+        normalize_database_url("postgres://user:pass@ep-cool.neon.tech/neondb?sslmode=require")
+        == "postgresql+psycopg://user:pass@ep-cool.neon.tech/neondb?sslmode=require"
+    )
+    assert (
+        normalize_database_url("postgresql://user:pass@host:5432/db")
+        == "postgresql+psycopg://user:pass@host:5432/db"
+    )
     resp = client.get("/healthz")
     assert resp.status_code == 200
     assert resp.get_json()["status"] == "ok"
